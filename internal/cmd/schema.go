@@ -16,6 +16,9 @@ var schemaCmd = &cobra.Command{
 	Hidden: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		reflector := new(jsonschema.Reflector)
+		// Only mark fields as required when they have the explicit jsonschema:"required" tag.
+		// This prevents non-pointer struct fields from being auto-marked as required.
+		reflector.RequiredFromJSONSchemaTags = true
 		bts, err := json.MarshalIndent(reflector.Reflect(&config.Config{}), "", "  ")
 		if err != nil {
 			return fmt.Errorf("failed to marshal schema: %w", err)
